@@ -224,4 +224,66 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ── 11. RECD ANNOUNCEMENT POP-UP ──
+  // Shown once per browser session, a few seconds after load, on every page
+  // except the RECD page itself.
+  const RECD_KEY = 'recdPopupSeen';
+  let recdSeen = false;
+  try { recdSeen = sessionStorage.getItem(RECD_KEY) === '1'; } catch (e) { /* storage blocked */ }
+
+  if (currentFile !== 'recd.html' && !recdSeen) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'recd-popup-backdrop';
+
+    const popup = document.createElement('div');
+    popup.className = 'recd-popup';
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'true');
+    popup.setAttribute('aria-labelledby', 'recd-popup-title');
+    popup.innerHTML =
+      '<button type="button" class="recd-popup-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>' +
+      '<img class="recd-popup-img" src="public/new-assets/recd-poster.jpeg" alt="RECD Solutions for diesel generator sets" width="1536" height="1024">' +
+      '<div class="recd-popup-body">' +
+        '<span class="recd-popup-tag"><i class="fa-solid fa-leaf"></i> Now Offering</span>' +
+        '<h2 class="recd-popup-title" id="recd-popup-title">RECD Solutions for Diesel Generator Sets</h2>' +
+        '<p class="recd-popup-text">Cut particulate matter and black smoke from your existing DG set with a Retrofit Emission Control Device. Authorised dealer partner for Chakr Innovation — enquiry, assessment, installation and service.</p>' +
+        '<div class="recd-popup-actions">' +
+          '<a href="recd.html" class="btn btn-primary"><i class="fa-solid fa-arrow-right"></i> Learn More</a>' +
+          '<a href="https://wa.me/919363208579?text=Hi%20GENSETS%2C%20I%27m%20interested%20in%20RECD%20for%20my%20DG%20set." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Enquire on WhatsApp</a>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(popup);
+
+    const closeBtn = popup.querySelector('.recd-popup-close');
+    let lastFocus = null;
+
+    function markSeen() {
+      try { sessionStorage.setItem(RECD_KEY, '1'); } catch (e) { /* ignore */ }
+    }
+    function openRecd() {
+      // Don't interrupt someone who has the mobile menu open
+      if (drawer && drawer.classList.contains('open')) { setTimeout(openRecd, 3000); return; }
+      lastFocus = document.activeElement;
+      backdrop.classList.add('open');
+      popup.classList.add('open');
+      markSeen();
+      closeBtn.focus();
+    }
+    function closeRecd() {
+      if (!popup.classList.contains('open')) return;
+      backdrop.classList.remove('open');
+      popup.classList.remove('open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    closeBtn.addEventListener('click', closeRecd);
+    backdrop.addEventListener('click', closeRecd);
+    popup.querySelectorAll('.recd-popup-actions a').forEach(a => a.addEventListener('click', closeRecd));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRecd(); });
+
+    setTimeout(openRecd, 2500);
+  }
+
 });
